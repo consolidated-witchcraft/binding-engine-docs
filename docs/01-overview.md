@@ -92,11 +92,15 @@ Vocabulary Validation
 ↓
 Assertions
 ↓
-Projection
+Entity and Relationship Projection
 ↓
-Serialization
+Optional Relationship Cardinality Checks
 ↓
-Inference / Conflict Detection / Reification
+Dataset Construction
+↓
+Portable Dataset JSON (schema 1.0)
+↓
+Consumer Applications
 ```
 
 Each layer has a narrowly scoped responsibility.
@@ -174,48 +178,15 @@ Projection does not:
 
 ---
 
-### Inference
+### Conflicts and Dataset
 
-Inference derives additional semantic structures from explicit authored claims.
+The conflict detector applies configured relationship cardinality rules to
+projections. Dataset combines the projections, optional conflicts and optional
+resolution records into portable JSON with source evidence.
 
-Inference may:
-- derive implied entities
-- derive implied relationships
-- construct higher-order semantic structures
-
-Inference must preserve provenance and derivation traceability.
-
-Inference does not decide canonical truth.
-
----
-
-### Conflict Detection
-
-Conflict detection identifies incompatible or competing semantic claims.
-
-Examples include:
-- contradictory dates
-- conflicting relationships
-- incompatible classifications
-- overlapping semantic identities
-
-Conflict detection exposes disagreements explicitly rather than silently resolving them.
-
----
-
-### Reification
-
-Reification transforms semantic structures into application-specific canonical models.
-
-Reification is intentionally domain-specific.
-
-Different applications may use different strategies, including:
-- canonical-source resolution
-- manual conflict resolution
-- editorial review workflows
-- probabilistic trust systems
-
-BindingEngine intentionally avoids imposing a universal truth model.
+Worldbook and other consumers own persistence, entity reification, editorial
+workflows and canonical interpretation. Inference and additional projection
+types are future work. See [Conflicts and Dataset](09-dataset.md).
 
 ---
 

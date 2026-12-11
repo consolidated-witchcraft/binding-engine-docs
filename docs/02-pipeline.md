@@ -19,11 +19,15 @@ Vocabulary Validation
 ↓
 Assertions
 ↓
-Projection
+Entity and Relationship Projection
 ↓
-Serialization
+Optional Relationship Cardinality Checks
 ↓
-Inference / Conflict Detection / Reification
+Dataset Construction
+↓
+Portable Dataset JSON (schema 1.0)
+↓
+Consumer Applications
 ```
 
 ---
@@ -56,12 +60,7 @@ Example:
 ```markdown
 @person[jane-austen](Jane Austen) was an English writer.
 
-@event[
-    type: birth,
-    subject: jane-austen,
-    occurred-at: gregorian:1775-12-16,
-    location: steventon-hampshire
-](Birth of Jane Austen)
+@relationship[type: born_in, subject: jane-austen, object: steventon-hampshire](born in Steventon, Hampshire)
 ```
 
 Semantic bindings are intended to coexist naturally with prose.
@@ -100,14 +99,14 @@ Example conceptual output:
 
 ```text
 DocumentNode
-├── ParagraphNode
-│   ├── TextNode
-│   └── BindingNode
-│       ├── bindingType: person
-│       ├── payloadShape: shorthand
-│       ├── shorthandValue: jane-austen
-│       ├── label: Jane Austen
-│       └── sourceSpan: [0, 36)
+├── BindingNode
+│   ├── bindingType: person
+│   ├── payloadShape: shorthand
+│   ├── shorthandValue: jane-austen
+│   ├── label: Jane Austen
+│   └── sourceSpan: [0, 33)
+├── TextNode
+└── BindingNode
 ```
 
 The parser preserves exact source locations for provenance tracking.
@@ -243,108 +242,25 @@ Projection remains deterministic and storage-neutral.
 
 ---
 
-## Layer 6 — Serialization
+## Layer 6 — Optional conflict detection
 
-Serialization transforms projections into transport-safe structures.
+Relationship cardinality rules detect competing objects for one subject or
+competing subjects for one object. A conflict records the semantic slot and
+the candidates while preserving each projection and its evidence.
 
-Serialization enables:
-- JSON APIs
-- persistence
-- queues
-- indexing systems
-- snapshots
-- integration pipelines
+## Layer 7 — Portable Dataset
 
-Example conceptual output:
+Dataset builds an ordered collection of claim occurrences, groups, conflicts and
+optional resolution records. Each claim embeds its originating assertion.
+[Schema 1.0 and the runnable Demo](09-dataset.md) show the JSON and how to trace an
+individual claim back to its source.
 
-```json
-[
-  {
-    "projectionType": "entity",
-    "projectionKey": "entity:person:jane-austen",
-    "entityType": "person",
-    "identifier": "jane-austen"
-  }
-]
-```
+## Consumer application boundary
 
-Serialization preserves:
-- semantic identity
-- provenance
-- projection structure
-- deterministic ordering
-
----
-
-## Layer 7 — Inference
-
-Inference derives additional semantic structures from explicit authored claims.
-
-Examples:
-- deriving implied entities
-- deriving implied relationships
-- constructing higher-order semantic structures
-
-Inference must:
-- preserve provenance
-- preserve derivation traceability
-- remain deterministic where possible
-
-Inference does NOT:
-- silently decide canonical truth
-- erase conflicting information
-
-Derived structures should remain distinguishable from authored structures.
-
----
-
-## Layer 8 — Conflict Detection
-
-Conflict detection identifies incompatible semantic claims.
-
-Examples:
-- contradictory dates
-- conflicting parentage
-- incompatible classifications
-- competing identities
-
-Conflict detection exposes disagreement explicitly.
-
-It does NOT silently reconcile conflicts.
-
-Example conceptual conflict:
-
-```text
-Conflict
-├── subjectKey: event:battle-of-thornbridge
-├── field: occurred-at
-├── candidates:
-│   ├── 1844 from assertion A
-│   └── 1845 from assertion B
-└── resolutionRequired: true
-```
-
----
-
-## Layer 9 — Reification
-
-Reification transforms semantic structures into application-specific canonical models.
-
-Reification is intentionally domain-specific.
-
-Different applications may use:
-- canonical-source resolution
-- editorial review workflows
-- manual conflict resolution
-- trust-weighted systems
-- publication workflows
-
-BindingEngine intentionally avoids imposing:
-- universal truth models
-- global canonicalisation rules
-- application-specific semantics
-
----
+Applications such as Worldbook decide how to persist and reify claims, run
+editorial review, and select or publish a canonical view. They can supply a
+resolution record to Dataset while retaining every candidate. Inference remains
+future work.
 
 ## Provenance Through The Pipeline
 
@@ -362,7 +278,6 @@ This includes:
 - vocabulary versions
 - source spans
 - originating assertions
-- derivation chains
 
 Loss of provenance is considered a serious architectural failure.
 

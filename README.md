@@ -64,11 +64,15 @@ Vocabulary Validation
 ↓
 Assertions
 ↓
-Projection
+Entity and Relationship Projection
 ↓
-Serialization
+Optional Relationship Cardinality Checks
 ↓
-Inference / Conflict Detection / Reification
+Dataset Construction
+↓
+Portable Dataset JSON (schema 1.0)
+↓
+Consumer Applications
 ```
 
 Each layer has a narrowly scoped responsibility.
@@ -76,6 +80,8 @@ Each layer has a narrowly scoped responsibility.
 ---
 
 # Example
+
+Follow the [end-to-end Demo walkthrough](docs/09-dataset.md#run-the-demo) for installation and dataset output.
 
 ```markdown
 @person[jane-austen](Jane Austen) was an English writer.
@@ -122,6 +128,8 @@ while preserving:
 | consolidated-witchcraft/binding-engine-vocabulary-loader | Loads vocabularies from JSON definitions      |
 | consolidated-witchcraft/binding-engine-assertions        | Extracts provenance-aware semantic assertions |
 | consolidated-witchcraft/binding-engine-projection        | Projects assertions into semantic structures  |
+| consolidated-witchcraft/binding-engine-conflicts        | Detects relationship-cardinality conflicts     |
+| consolidated-witchcraft/binding-engine-dataset          | Builds portable datasets with claim evidence   |
 | consolidated-witchcraft/binding-engine-demo              | Demonstrates the end-to-end semantic pipeline |
 
 ---
@@ -138,6 +146,7 @@ while preserving:
 | `docs/05-assertions.md`              | Provenance-aware semantic assertions           |
 | `docs/06-projection.md`              | Deterministic semantic projection              |
 | `docs/07-visibility-and-metadata.md` | Semantic vs visibility/system metadata         |
+| [Conflicts and Dataset](docs/09-dataset.md) | Rules, schema 1.0 and a runnable example |
 | `docs/08-roadmap.md`                 | Planned architectural direction                |
 
 ---

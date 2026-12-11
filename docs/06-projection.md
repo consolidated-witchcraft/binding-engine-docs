@@ -153,12 +153,7 @@ Projection is NOT intended to:
 
 Projection types are application-neutral semantic structures.
 
-Current conceptual projection types include:
-- entity projections
-- relationship projections
-- event projections
-- attribute projections
-- reference projections
+The released package implements entity and relationship projections. Event, attribute and reference projections are future work.
 
 Different applications may define additional projection strategies.
 
@@ -228,39 +223,18 @@ Relationship projections expose graph-oriented semantic edges.
 
 ---
 
-## Event Projection
+## Projection coverage
 
-Event projections derive from structured event assertions.
+Entity projection interprets shorthand as an entity identifier. Relationship
+projection supports the `relationship` attribute-list binding and reads its
+`type`, `subject` and `object` fields. Other attribute-list bindings can validate
+against a vocabulary and still produce no built-in projection.
 
-Example binding:
-
-```markdown
-@event[
-    type: birth,
-    subject: jane-austen,
-    occurred-at: gregorian:1775-12-16,
-    location: steventon-hampshire
-](Birth of Jane Austen)
-```
-
-Example projection:
-
-```text
-EventProjection
-├── projectionKey:
-│   event:birth:jane-austen:gregorian:1775-12-16
-├── eventType: birth
-├── subject: jane-austen
-├── occurredAt:
-│   gregorian:1775-12-16
-├── location:
-│   steventon-hampshire
-└── originatingAssertion: (...)
-```
-
-Projection identity should remain deterministic and explicit.
-
----
+Projection v0.1.1 uses the first value for each relationship identity field
+and skips assertions with missing fields. Use a vocabulary that requires a
+single value for each of these fields, as the Demo fixture does. The local
+Projection stabilization changes add structured coverage diagnostics, pending
+a tagged release.
 
 ## Projection Keys
 
@@ -360,8 +334,7 @@ Example conceptual pipeline:
 ```text
 CompositeProjectionExtractor
 ├── EntityProjectionExtractor
-├── RelationshipProjectionExtractor
-└── EventProjectionExtractor
+└── RelationshipProjectionExtractor
 ```
 
 This allows:
